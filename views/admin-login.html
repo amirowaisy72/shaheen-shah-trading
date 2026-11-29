@@ -1,0 +1,19 @@
+<div class="login-wrap">
+  <div class="login-card">
+    <a class="brand" href="/">
+      <span class="brand-mark">S</span>
+      <span class="brand-text">Shaheen Shah<em>Trading Ltd</em></span>
+    </a>
+    <h1>Admin sign in</h1>
+    <p class="login-sub">This area is for authorised staff only. Enter the admin password to open the dashboard.</p>
+    <!--ERROR-->
+    <form method="POST" action="/admin/login">
+      <div class="field">
+        <label for="adminPassword">Password</label>
+        <input id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter admin password" required autofocus>
+      </div>
+      <button class="btn btn-gold" type="submit">Sign In to Dashboard</button>
+    </form>
+    <p class="login-foot"><a href="/">← Back to the website</a></p>
+  </div>
+</div>

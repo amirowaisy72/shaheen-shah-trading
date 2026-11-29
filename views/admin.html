@@ -1,0 +1,91 @@
+<div class="admin-shell">
+  <div class="admin-topbar">
+    <a class="brand" href="/admin">
+      <span class="brand-mark">S</span>
+      <span class="brand-text">Shaheen Shah<em>Trading Ltd</em></span>
+    </a>
+    <div class="admin-actions">
+      <a class="btn-ghost" href="/" target="_blank" rel="noopener">View Website</a>
+      <form method="POST" action="/admin/logout" style="display:inline">
+        <button class="btn-ghost" type="submit">Sign Out</button>
+      </form>
+    </div>
+  </div>
+
+  <h1 class="admin-title">Admin Dashboard</h1>
+  <p class="admin-title-sub">Send SMS messages, and see who has consented to receive them.</p>
+
+  <div class="admin-stats">
+    <div class="admin-stat"><div class="num" id="statConsents">–</div><div class="lbl">SMS Subscribers</div></div>
+    <div class="admin-stat"><div class="num" id="statSent">–</div><div class="lbl">Messages Attempted</div></div>
+    <div class="admin-stat"><div class="num" id="statDelivered">–</div><div class="lbl">Accepted by Pak Sender</div></div>
+    <div class="admin-stat"><div class="num" id="statEnquiries">–</div><div class="lbl">Contact Enquiries</div></div>
+  </div>
+
+  <!-- SEND SMS -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Send SMS</h2>
+      <span class="panel-note">Powered by Pak Sender</span>
+    </div>
+    <div class="notice notice-warn hidden" id="smsNotice" role="alert">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <span id="smsNoticeText"><strong>API key not configured.</strong> Add <span class="mono">PAKSENDER_API_KEY</span> to the server <span class="mono">.env</span> file to enable SMS sending. Until then, messages cannot be sent.</span>
+    </div>
+    <form id="smsForm">
+      <div class="field">
+        <label for="smsTo">Receiver number</label>
+        <input id="smsTo" type="tel" placeholder="03XX-XXXXXXX or +92 3XX XXXXXXX" required>
+      </div>
+      <div class="field">
+        <label for="smsMessage">Message</label>
+        <textarea id="smsMessage" rows="4" placeholder="Type your message…" required></textarea>
+        <p class="char-count" id="charCount"><strong>0</strong> characters · <strong>0</strong> segments</p>
+      </div>
+      <button class="btn btn-gold" type="submit" id="sendBtn">Send SMS</button>
+      <div class="api-response hidden" id="sendResult" role="status"></div>
+    </form>
+  </section>
+
+  <!-- CONSENTS -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>SMS Consent Subscribers</h2>
+      <span class="panel-note" id="consentCount">—</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Name</th><th>Mobile Number</th><th>Consented On</th><th>Status</th></tr></thead>
+        <tbody id="consentRows"><tr><td colspan="4"><div class="empty-state">Loading…</div></td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ENQUIRIES -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Contact Enquiries</h2>
+      <span class="panel-note">From the website contact form</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>From</th><th>Message</th><th>Received</th></tr></thead>
+        <tbody id="enquiryRows"><tr><td colspan="3"><div class="empty-state">Loading…</div></td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SENT LOG -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Sent Message Log</h2>
+      <span class="panel-note">Every send attempt, with Pak Sender's response</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>To</th><th>Message</th><th>When</th><th>Result</th></tr></thead>
+        <tbody id="sentRows"><tr><td colspan="4"><div class="empty-state">Loading…</div></td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</div>

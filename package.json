@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.19.2"},"description":"Corporate website for Shaheen Shah Trading Ltd — UK wholesale & e-commerce trading, with SMS consent capture and an admin SMS dashboard.","engines":{"node":">=18"},"name":"shaheen-shah-trading","private":true,"scripts":{"start":"node server.js"},"type":"commonjs","version":"1.0.0"}

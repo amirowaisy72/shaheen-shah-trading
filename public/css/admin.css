@@ -1,0 +1,116 @@
+/* ============================================================
+   Admin dashboard — Shaheen Shah Trading Ltd
+   ============================================================ */
+/* admin.css is only loaded on admin pages, so painting the canvas is safe */
+html { background: #060f1f; }
+
+.admin-body {
+  min-height: 100vh;
+  background:
+    radial-gradient(800px 420px at 85% -10%, rgba(201, 162, 75, 0.16), transparent 60%),
+    linear-gradient(160deg, #0d2142, #060f1f 70%);
+  background-attachment: fixed;
+}
+
+/* ---------------------------------------------------------- login */
+.login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 2rem 4%; }
+.login-card {
+  width: min(430px, 100%); background: var(--white); border-radius: 22px;
+  padding: 2.6rem 2.4rem; box-shadow: var(--shadow-lg); position: relative; overflow: hidden;
+}
+.login-card::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold-2), var(--gold-deep));
+}
+.login-card .brand { margin-bottom: 1.6rem; }
+.login-card .brand-text { color: var(--navy-800); }
+.login-card .brand-text em { color: var(--gold-deep); }
+.login-card h1 { font-size: 1.7rem; margin-bottom: 0.35rem; }
+.login-card .login-sub { color: var(--ink-soft); font-size: 0.95rem; margin-bottom: 1.6rem; }
+.login-card .btn { width: 100%; }
+.login-foot { text-align: center; margin-top: 1.3rem; font-size: 0.85rem; color: var(--ink-soft); }
+.login-foot a { font-weight: 600; }
+
+/* ------------------------------------------------------ dashboard */
+.admin-shell { max-width: 1240px; margin: 0 auto; padding: 1.6rem 4% 4rem; }
+.admin-topbar {
+  display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between;
+  padding: 1rem 0 1.6rem;
+}
+.admin-topbar .brand-text { color: #fff; }
+.admin-actions { display: flex; gap: 0.7rem; align-items: center; }
+.btn-ghost {
+  background: rgba(255,255,255,0.06); color: #fff; border: 1px solid rgba(255,255,255,0.28);
+  padding: 0.6rem 1.15rem; border-radius: 999px; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+  transition: 0.25s;
+}
+.btn-ghost:hover { border-color: var(--gold-2); color: var(--gold-2); }
+.admin-title { color: #fff; font-size: clamp(1.7rem, 3vw, 2.3rem); }
+.admin-title-sub { color: rgba(255,255,255,0.6); margin-top: 0.2rem; font-size: 0.95rem; }
+
+.admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; margin: 1.8rem 0; }
+.admin-stat {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 16px; padding: 1.3rem 1.4rem; color: #fff; backdrop-filter: blur(4px);
+}
+.admin-stat .num { font-family: var(--serif); font-size: 2rem; font-weight: 800; color: var(--gold-2); line-height: 1.1; }
+.admin-stat .lbl { font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.6); margin-top: 0.3rem; }
+
+.panel {
+  background: var(--white); border-radius: 20px; padding: 2rem; box-shadow: var(--shadow-lg);
+  margin-bottom: 1.8rem;
+}
+.panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem; margin-bottom: 1.3rem; }
+.panel-head h2 { font-size: 1.45rem; }
+.panel-head .panel-note { color: var(--ink-soft); font-size: 0.9rem; }
+
+.notice {
+  border-radius: 12px; padding: 1rem 1.15rem; font-size: 0.95rem; margin-bottom: 1.3rem;
+  display: flex; gap: 0.7rem; align-items: flex-start;
+}
+.notice svg { flex: none; margin-top: 0.15rem; }
+.notice-warn { background: #fdf6e0; border: 1px solid #ecd28a; color: #6d5510; }
+.notice-ok { background: #ecf7f0; border: 1px solid #a9d8bc; color: #1d5c39; }
+.notice-err { background: #fdf0ee; border: 1px solid #efc4bd; color: #8f2f23; }
+
+.char-count { font-size: 0.85rem; color: var(--ink-soft); text-align: right; margin-top: 0.35rem; }
+.char-count strong { color: var(--navy-800); }
+
+.api-response {
+  margin-top: 1.2rem; border-radius: 12px; padding: 1rem 1.15rem; font-size: 0.92rem;
+  background: var(--navy-900); color: #d7e3f5; overflow-x: auto;
+}
+.api-response .api-status { font-weight: 700; margin-bottom: 0.4rem; }
+.api-response .api-status.ok { color: #7be2a8; }
+.api-response .api-status.bad { color: #ff9d8a; }
+.api-response pre { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.85rem; white-space: pre-wrap; word-break: break-word; }
+
+/* --------------------------------------------------------- tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+table.data { width: 100%; border-collapse: collapse; font-size: 0.94rem; min-width: 560px; }
+table.data th {
+  text-align: left; background: var(--ivory); color: var(--navy-800);
+  font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 0.85rem 1rem; border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+table.data td { padding: 0.85rem 1rem; border-bottom: 1px solid #efece1; vertical-align: top; }
+table.data tr:last-child td { border-bottom: none; }
+table.data tr:hover td { background: #fffdf4; }
+.pill {
+  display: inline-block; padding: 0.18rem 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap;
+}
+.pill-ok { background: #e2f4e9; color: #1d5c39; }
+.pill-bad { background: #fbe7e2; color: #8f2f23; }
+.pill-mid { background: #fdf3d0; color: #6d5510; }
+.empty-state { text-align: center; color: var(--ink-soft); padding: 2.2rem 1rem; font-size: 0.95rem; }
+.mono { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.88rem; }
+.msg-cell { max-width: 340px; }
+
+@media (max-width: 900px) {
+  .admin-stats { grid-template-columns: repeat(2, 1fr); }
+  .panel { padding: 1.4rem; }
+}
+@media (max-width: 520px) {
+  .admin-stats { grid-template-columns: 1fr; }
+  .login-card { padding: 2rem 1.5rem; }
+}
