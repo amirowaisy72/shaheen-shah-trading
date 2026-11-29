@@ -41,12 +41,19 @@ const CONSENT_TEXT =
 /* ------------------------------------------------------- session secret */
 function sessionSecret() {
   if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
+  // Local fallback only: persist a generated secret next to the data files.
+  // On Vercel the filesystem is read-only/ephemeral, so SESSION_SECRET must
+  // be set as an environment variable there (see README).
   const file = path.join(store.DATA_DIR, '.session-secret');
   try {
     return fs.readFileSync(file, 'utf8').trim();
   } catch {
     const secret = crypto.randomBytes(32).toString('hex');
-    fs.writeFileSync(file, secret, { mode: 0o600 });
+    try {
+      fs.writeFileSync(file, secret, { mode: 0o600 });
+    } catch {
+      console.warn('Warning: SESSION_SECRET is not set and the data directory is not writable — using an ephemeral session secret for this process. Set SESSION_SECRET in the environment.');
+    }
     return secret;
   }
 }
@@ -455,8 +462,16 @@ app.use((req, res) => {
   }));
 });
 
-app.listen(PORT, () => {
-  console.log(`Shaheen Shah Trading Ltd — http://localhost:${PORT}`);
-  console.log(`Admin dashboard: http://localhost:${PORT}/admin`);
-  if (!PAKSENDER_API_KEY) console.log('Note: PAKSENDER_API_KEY is not set — SMS sending is disabled (see .env.example).');
-});
+/* ------------------------------------------------------------ startup */
+// Locally (`npm start`) this file is run directly and starts a listener.
+// On Vercel, api/index.js requires this module and uses the exported app
+// as the serverless function handler — no listener is started there.
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Shaheen Shah Trading Ltd — http://localhost:${PORT}`);
+    console.log(`Admin dashboard: http://localhost:${PORT}/admin`);
+    if (!PAKSENDER_API_KEY) console.log('Note: PAKSENDER_API_KEY is not set — SMS sending is disabled (see .env.example).');
+  });
+}
+
+module.exports = app;
