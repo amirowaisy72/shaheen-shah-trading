@@ -41,6 +41,9 @@ async function loadData() {
   $('consentCount').textContent = `${data.stats.consents} subscriber${data.stats.consents === 1 ? '' : 's'}`;
 
   if (!data.smsConfigured) $('smsNotice').classList.remove('hidden');
+  else $('smsNotice').classList.add('hidden');
+  updatePsKeyUI(data.smsConfigured, data.paksenderKeyMasked);
+  updateSenderUI(data.senderId);
 
   $('consentRows').innerHTML = data.consents.length
     ? data.consents.map((c) => `<tr>
@@ -136,6 +139,91 @@ $('smsForm').addEventListener('submit', async (ev) => {
   } finally {
     btn.disabled = false;
     btn.textContent = 'Send SMS';
+  }
+});
+
+/* ------------------------------------------------- Pak Sender API key */
+function updatePsKeyUI(configured, masked) {
+  $('psKeyStatus').textContent = configured ? `Configured \u00b7 ${masked || ''}` : 'Not configured';
+  $('psKeyRemoveBtn').classList.toggle('hidden', !configured);
+}
+
+function psKeyMsg(html, ok) {
+  const box = $('psKeyResult');
+  box.innerHTML = `<div class="api-status ${ok ? 'ok' : 'bad'}">${html}</div>`;
+  box.classList.remove('hidden');
+}
+
+$('psKeyForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const btn = $('psKeySaveBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving\u2026';
+  try {
+    const resp = await fetch('/api/admin/paksender', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ apiKey: $('psKeyInput').value }),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (resp.status === 401) { window.location.reload(); return; }
+    if (!data.ok) { psKeyMsg(`\u2717 ${esc(data.error || 'Could not save the API key.')}`, false); return; }
+    $('psKeyInput').value = '';
+    psKeyMsg('\u2713 API key saved. SMS sending is now enabled.', true);
+    loadData();
+  } catch {
+    psKeyMsg('\u2717 Could not reach the server. Please try again.', false);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save API Key';
+  }
+});
+
+/* --------------------------------------------------- Brand Sender ID */
+function updateSenderUI(senderId) {
+  if (!senderId) return;
+  $('senderStatus').textContent = senderId;
+  if (!$('senderInput').value) $('senderInput').value = senderId;
+}
+
+function senderMsg(html, ok) {
+  const box = $('senderResult');
+  box.innerHTML = `<div class="api-status ${ok ? 'ok' : 'bad'}">${html}</div>`;
+  box.classList.remove('hidden');
+}
+
+$('senderForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const btn = $('senderSaveBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+  try {
+    const resp = await fetch('/api/admin/sender', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senderId: $('senderInput').value }),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (resp.status === 401) { window.location.reload(); return; }
+    if (!data.ok) { senderMsg(`✗ ${esc(data.error || 'Could not save the Sender ID.')}`, false); return; }
+    senderMsg(`✓ Sender ID saved. Messages will now be sent from ${esc(data.senderId)}.`, true);
+    loadData();
+  } catch {
+    senderMsg('✗ Could not reach the server. Please try again.', false);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save Sender ID';
+  }
+});
+
+$('psKeyRemoveBtn').addEventListener('click', async () => {
+  try {
+    const resp = await fetch('/api/admin/paksender/remove', { method: 'POST' });
+    if (resp.status === 401) { window.location.reload(); return; }
+    psKeyMsg('API key removed. SMS sending is disabled until a new key is saved.', true);
+    loadData();
+  } catch {
+    psKeyMsg('\u2717 Could not reach the server. Please try again.', false);
   }
 });
 

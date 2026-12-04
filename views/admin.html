@@ -22,6 +22,45 @@
     <div class="admin-stat"><div class="num" id="statEnquiries">–</div><div class="lbl">Contact Enquiries</div></div>
   </div>
 
+  <!-- PAK SENDER API KEY -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Pak Sender API Key</h2>
+      <span class="panel-note" id="psKeyStatus">Not configured</span>
+    </div>
+    <p class="admin-title-sub" style="margin:0 0 14px">Paste your Pak Sender API key here to enable SMS sending. It is stored on the server only and is never shown in full again — just save it once.</p>
+    <form id="psKeyForm">
+      <div class="field">
+        <label for="psKeyInput">API key</label>
+        <input id="psKeyInput" type="password" placeholder="Paste your Pak Sender API key" autocomplete="off">
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button class="btn btn-gold" type="submit" id="psKeySaveBtn">Save API Key</button>
+        <button class="btn-ghost hidden" type="button" id="psKeyRemoveBtn">Remove Key</button>
+      </div>
+      <div class="api-response hidden" id="psKeyResult" role="status"></div>
+    </form>
+  </section>
+
+  <!-- BRAND SENDER ID -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Brand / Sender ID</h2>
+      <span class="panel-note" id="senderStatus">8O7O</span>
+    </div>
+    <p class="admin-title-sub" style="margin:0 0 14px">The name your SMS messages are delivered from, instead of Pak Sender's default number 8456. Letters and numbers only, up to 20 characters.</p>
+    <form id="senderForm">
+      <div class="field">
+        <label for="senderInput">Sender ID</label>
+        <input id="senderInput" type="text" placeholder="e.g. 8O7O" autocomplete="off" maxlength="20">
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button class="btn btn-gold" type="submit" id="senderSaveBtn">Save Sender ID</button>
+      </div>
+      <div class="api-response hidden" id="senderResult" role="status"></div>
+    </form>
+  </section>
+
   <!-- SEND SMS -->
   <section class="panel">
     <div class="panel-head">
@@ -30,7 +69,7 @@
     </div>
     <div class="notice notice-warn hidden" id="smsNotice" role="alert">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-      <span id="smsNoticeText"><strong>API key not configured.</strong> Add <span class="mono">PAKSENDER_API_KEY</span> to the server <span class="mono">.env</span> file to enable SMS sending. Until then, messages cannot be sent.</span>
+      <span id="smsNoticeText"><strong>API key not configured.</strong> Add your Pak Sender API key in the <strong>Pak Sender API Key</strong> section above to enable SMS sending. Until then, messages cannot be sent.</span>
     </div>
     <form id="smsForm">
       <div class="field">

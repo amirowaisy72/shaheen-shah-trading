@@ -32,6 +32,40 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'shaheentrading';
 const PAKSENDER_API_KEY = (process.env.PAKSENDER_API_KEY || '').trim();
 const PAKSENDER_URL = 'https://paksender.com/api/v1/messages/send-sms';
 
+/** The Pak Sender API key saved from the admin dashboard (stored server-side
+ *  in the settings collection; the latest record wins). Falls back to the
+ *  PAKSENDER_API_KEY environment variable when nothing is saved. The full
+ *  key is never sent to the browser — only a masked tail. */
+async function getPakSenderKey() {
+  try {
+    const rows = await store.readAll('settings');
+    const rec = [...rows].reverse().find((r) => r && r.id === 'paksender');
+    if (rec && rec.apiKey) return String(rec.apiKey);
+  } catch { /* fall through to the environment variable */ }
+  return PAKSENDER_API_KEY || '';
+}
+
+function maskKey(key) {
+  if (!key) return '';
+  return '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022' + String(key).slice(-4);
+}
+
+
+/** The brand Sender ID messages are sent from (saved from the admin
+ *  dashboard in the settings collection; the latest record wins).
+ *  Defaults to the owner's brand, 8O7O. It is passed to Pak Sender as
+ *  sender_id; without it Pak Sender delivers from its default short
+ *  code (8456) instead of the brand. */
+const DEFAULT_SENDER_ID = '8O7O';
+async function getSenderId() {
+  try {
+    const rows = await store.readAll('settings');
+    const rec = [...rows].reverse().find((r) => r && r.id === 'senderid');
+    if (rec && rec.senderId) return String(rec.senderId);
+  } catch { /* fall through to the default brand */ }
+  return DEFAULT_SENDER_ID;
+}
+
 /** The exact consent wording shown on the homepage (versioned). */
 const CONSENT_VERSION = 'v1';
 const CONSENT_TEXT =
@@ -378,6 +412,8 @@ app.post('/admin/logout', (req, res) => {
 });
 
 app.get('/api/admin/data', requireAuth, async (req, res) => {
+  const apiKey = await getPakSenderKey();
+  const senderId = await getSenderId();
   const [consents, enquiries, sent] = await Promise.all([
     store.readAll('consents'),
     store.readAll('enquiries'),
@@ -386,7 +422,9 @@ app.get('/api/admin/data', requireAuth, async (req, res) => {
   const newestFirst = (rows) => [...rows].reverse();
   res.json({
     ok: true,
-    smsConfigured: Boolean(PAKSENDER_API_KEY),
+    smsConfigured: Boolean(apiKey),
+    paksenderKeyMasked: maskKey(apiKey),
+    senderId,
     stats: {
       consents: consents.length,
       enquiries: enquiries.length,
@@ -399,6 +437,40 @@ app.get('/api/admin/data', requireAuth, async (req, res) => {
   });
 });
 
+/* ------------------------------------------- Pak Sender API key (dashboard) */
+app.get('/api/admin/paksender', requireAuth, async (req, res) => {
+  const key = await getPakSenderKey();
+  res.json({ ok: true, configured: Boolean(key), masked: maskKey(key) });
+});
+
+app.post('/api/admin/paksender', requireAuth, async (req, res) => {
+  const apiKey = String((req.body || {}).apiKey || '').trim();
+  if (apiKey.length < 10) {
+    return res.status(400).json({ ok: false, error: 'Please paste a valid Pak Sender API key.' });
+  }
+  await store.append('settings', { id: 'paksender', apiKey, updatedAt: new Date().toISOString() });
+  res.json({ ok: true, configured: true, masked: maskKey(apiKey) });
+});
+
+app.post('/api/admin/paksender/remove', requireAuth, async (req, res) => {
+  await store.append('settings', { id: 'paksender', apiKey: '', updatedAt: new Date().toISOString() });
+  res.json({ ok: true, configured: false, masked: '' });
+});
+
+/* --------------------------------------------- Brand Sender ID (dashboard) */
+app.get('/api/admin/sender', requireAuth, async (req, res) => {
+  res.json({ ok: true, senderId: await getSenderId() });
+});
+
+app.post('/api/admin/sender', requireAuth, async (req, res) => {
+  const senderId = String((req.body || {}).senderId || '').trim();
+  if (!/^[A-Za-z0-9]{1,20}$/.test(senderId)) {
+    return res.status(400).json({ ok: false, error: 'Sender ID must be 1-20 letters or numbers, with no spaces.' });
+  }
+  await store.append('settings', { id: 'senderid', senderId, updatedAt: new Date().toISOString() });
+  res.json({ ok: true, senderId });
+});
+
 app.post('/api/admin/send-sms', requireAuth, async (req, res) => {
   const { to, message } = req.body || {};
   const normalised = normalisePhone(to);
@@ -407,13 +479,16 @@ app.post('/api/admin/send-sms', requireAuth, async (req, res) => {
   if (!text) return res.status(400).json({ ok: false, error: 'Please write a message.' });
   if (text.length > 1600) return res.status(400).json({ ok: false, error: 'Message is too long (max 1600 characters).' });
 
-  if (!PAKSENDER_API_KEY) {
+  const apiKey = await getPakSenderKey();
+  if (!apiKey) {
     return res.status(503).json({
       ok: false,
       configured: false,
-      error: 'API key not configured. Add PAKSENDER_API_KEY to the server .env file to enable SMS sending.',
+      error: 'API key not configured. Add your Pak Sender API key in the "Pak Sender API Key" section of this dashboard to enable SMS sending.',
     });
   }
+
+  const senderId = await getSenderId();
 
   let apiStatus = 'network_error';
   let apiResponse = null;
@@ -423,10 +498,10 @@ app.post('/api/admin/send-sms', requireAuth, async (req, res) => {
     const resp = await fetch(PAKSENDER_URL, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${PAKSENDER_API_KEY}`,
+        Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ receiver_number: normalised, message: text }),
+      body: JSON.stringify({ receiver_number: normalised, message: text, sender_id: senderId }),
       signal: controller.signal,
     });
     clearTimeout(timer);
@@ -441,6 +516,7 @@ app.post('/api/admin/send-sms', requireAuth, async (req, res) => {
     id: crypto.randomUUID(),
     to: normalised,
     message: text,
+    senderId,
     at: new Date().toISOString(),
     apiStatus,
     apiResponse,
@@ -470,7 +546,7 @@ if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`Shaheen Shah Trading Ltd — http://localhost:${PORT}`);
     console.log(`Admin dashboard: http://localhost:${PORT}/admin`);
-    if (!PAKSENDER_API_KEY) console.log('Note: PAKSENDER_API_KEY is not set — SMS sending is disabled (see .env.example).');
+    console.log('Note: the Pak Sender API key is configured from the admin dashboard (Pak Sender API Key section).');
   });
 }
 
